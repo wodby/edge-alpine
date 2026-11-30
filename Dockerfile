@@ -3,8 +3,8 @@ ARG NGINX_IMAGE=wodby/nginx:1.31-r27@sha256:3ab9fc4f30051dd4d9894ff00e907d84ee4c
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS lego-build
 
-ARG LEGO_VERSION=v5.8.1
-ARG LEGO_COMMIT=e90740aa1425799a05657460b7076786bb38a3a3
+ARG LEGO_VERSION=v5.8.2
+ARG LEGO_COMMIT=5e8034c93514ec772deae1fbf9aa1fa17df9cb70
 # Space-separated module@version overrides, raised above lego's own requirements
 # only while the release scan reports a fixable vulnerability in that module.
 ARG LEGO_GO_MODULES=""
