@@ -189,10 +189,22 @@ serial() {
     edge openssl x509 -noout -serial -in "${edge_dir}/certificates/$1.crt"
 }
 
-# 3. The scheduled renewal leaves a certificate that is not due alone.
+# Prints the curve of a certificate's key, such as "P-384".
+key_curve() {
+    edge openssl x509 -noout -text -in "${edge_dir}/certificates/$1.crt" | sed -nE 's/^ *NIST CURVE: //p'
+}
+
+# 3. The scheduled renewal leaves a certificate that is not due alone, even
+# when its P-256 key comes from an earlier release.
+[[ "$(key_curve "${node_domain}")" == "P-256" ]] || fail "the earlier release did not issue a P-256 certificate"
 node_serial="$(serial "${node_domain}")"
 edge_s6 /opt/bin/default_cert_renew
 [[ "$(serial "${node_domain}")" == "${node_serial}" ]] || fail "a certificate that is not due was renewed"
+
+# Renewing that certificate gives it a P-384 key.
+lego_action "action=run email=hello@wodby.com domains=${node_domain} challenge=http" ok
+[[ "$(serial "${node_domain}")" != "${node_serial}" ]] || fail "run did not renew the node certificate"
+[[ "$(key_curve "${node_domain}")" == "P-384" ]] || fail "the renewed certificate does not have a P-384 key"
 
 # 4. HTTP-01: run issues a certificate for the account the upgrade kept.
 lego_action "action=run email=hello@wodby.com domains=app.example.test,www.app.example.test challenge=http" ok
@@ -201,6 +213,7 @@ edge openssl x509 -noout -ext subjectAltName -in "${edge_dir}/certificates/app.e
 [[ "$(edge cat "${account_dir}/account.json" | grep -oE "${account_url_pattern}")" == "${legacy_account}" ]] \
     || fail "lego registered a new account"
 app_serial="$(serial app.example.test)"
+[[ "$(key_curve app.example.test)" == "P-384" ]] || fail "a new certificate does not have a P-384 key"
 
 # run always issues a new certificate, as it did with lego 4.
 lego_action "action=run email=hello@wodby.com domains=app.example.test,www.app.example.test challenge=http" ok

@@ -8,7 +8,9 @@ cert="${edge_dir}/certificates/${domain}.crt"
 key="${edge_dir}/certificates/${domain}.key"
 
 if [[ ! -f "${key}" || ! -f "${cert}" ]]; then
+  # Certificate keys are P-384, never the 256-bit curves; see /opt/bin/lego.
   /opt/wodby/bin/lego run -a \
+    --key-type=ec384 \
     --email="hello@wodby.com" \
     --domains="${domain}" \
     --http \
