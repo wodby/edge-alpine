@@ -10,6 +10,12 @@ log
 
 edge_dir="/mnt/containers/edge"
 
+# Every certificate Edge requests has a P-384 key. lego 4 and lego 5 before 5.9
+# chose P-256 by default, and later lego releases may change the default again.
+# A renewal generates a new key, so existing P-256 certificates move to P-384
+# when they are next due instead of all being reissued at once.
+key_type="ec384"
+
 if [ "${challenge:-http}" = "dns" ]; then
     : "${domain:?technical certificate domain is required}"
     : "${dns_callback_url:?ACME DNS callback URL is required}"
@@ -40,6 +46,7 @@ if [ "${challenge:-http}" = "dns" ]; then
         EXEC_POLLING_INTERVAL=4 \
         EXEC_SEQUENCE_INTERVAL=2 \
         "$WODBY_BIN/lego" run -a \
+        --key-type="${key_type}" \
         --email="${email}" \
         --domains="${domain}" \
         --domains="*.${domain}" \
@@ -78,6 +85,7 @@ else
             --path="${edge_dir}" 2>&1)
     else
         result=$("$WODBY_BIN/lego" "$@" \
+            --key-type="${key_type}" \
             --email="${email}" \
             --domains="${domains}" \
             --http \

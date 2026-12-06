@@ -26,6 +26,12 @@ for available versions. `latest` follows the default branch.
   Edge retains the etcd v2 key API on port 4001.
 - lego is built from a v5 release tag with only its `exec` DNS provider, which
   hands DNS-01 records to Wodby.
+- TLS 1.3 clients that offer the hybrid post-quantum group `X25519MLKEM768`
+  negotiate it. Other clients, including all TLS 1.2 clients, use X25519, P-256
+  or P-384.
+- Every certificate Edge requests has a P-384 key. Earlier releases requested
+  P-256 keys; those certificates switch to P-384 at their next renewal, so they
+  are not all reissued at once.
 - lego 5 stores ACME account keys differently from lego 4. On its first start
   on lego 4 data, Edge archives the lego files to
   `/mnt/containers/edge/lego4-backup-<time>.tar`, runs `lego migrate` once, and
