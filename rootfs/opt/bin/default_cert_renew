@@ -18,7 +18,10 @@ if [[ ! -f "${key}" || ! -f "${cert}" ]]; then
   exec /opt/bin/default_cert_create
 fi
 
+# A renewal generates a new key, so a P-256 certificate from an earlier release
+# becomes P-384 when it is next due; see /opt/bin/lego.
 /opt/wodby/bin/lego run -a \
+  --key-type=ec384 \
   --email="hello@wodby.com" \
   --domains="${domain}" \
   --http \
