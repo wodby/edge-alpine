@@ -52,7 +52,7 @@ docker run --rm \
     --entrypoint /bin/sh \
     -v "${repo_root}/tests/confd-render:/tmp/confd:ro" \
     "${image}" \
-    -c '/opt/wodby/tools/bin/confd -onetime -sync-only -backend etcdv3 -node http://127.0.0.1:2379 -confdir /tmp/confd && grep -F "/mnt/containers/edge/certificates/dev.example.test.crt;" /tmp/nginx.conf'
+    -c '/opt/wodby/tools/bin/confd -onetime -sync-only -backend etcdv3 -node http://127.0.0.1:2379 -confdir /tmp/confd && grep -F "/mnt/containers/edge/certificates/dev.example.test.crt;" /tmp/nginx.conf && grep -F "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;" /tmp/nginx.conf'
 docker rm -f "${render_etcd}" >/dev/null
 
 docker run -d \
@@ -83,6 +83,21 @@ done
 
 [[ "${http_status}" == "503" ]]
 [[ "$(curl -ksS -o /dev/null -w '%{http_code}' "https://127.0.0.1:${https_port}/")" == "503" ]]
+
+# Prints the TLS handshake summary of a connection to Edge made with the given
+# s_client options.
+tls_handshake() {
+    docker exec "${container}" /bin/sh -c "openssl s_client -connect 127.0.0.1:443 -servername example.test $* </dev/null 2>&1"
+}
+
+# A client that offers the hybrid post-quantum group gets it, and one that
+# offers only that group still connects. Clients without it, and TLS 1.2
+# clients, keep the classical curves.
+tls_handshake -tls1_3 -groups X25519MLKEM768:X25519 | grep -F 'Negotiated TLS1.3 group: X25519MLKEM768' >/dev/null
+tls_handshake -tls1_3 -groups X25519MLKEM768 | grep -F 'Negotiated TLS1.3 group: X25519MLKEM768' >/dev/null
+tls_handshake -tls1_3 -groups X25519 | grep -E '^Peer Temp Key: X25519,' >/dev/null
+tls_handshake -tls1_3 -groups secp384r1 | grep -E '^Peer Temp Key: ECDH, secp384r1,' >/dev/null
+tls_handshake -tls1_2 | grep -E '^Peer Temp Key: X25519,' >/dev/null
 
 docker exec "${container}" /usr/sbin/nginx -t
 docker exec "${container}" /usr/sbin/nginx -v
