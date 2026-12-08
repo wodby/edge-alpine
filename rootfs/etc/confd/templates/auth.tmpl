@@ -1,3 +1,2 @@
-{{ range $key, $value := json (getv "/auth") }}
-{{ $key }}='{{ $value }}'
+{{ range $key, $value := json (getv "/auth") }}{{ $key }}={{ replace (replace (printf "%v" $value) "\n" "" -1) "\r" "" -1 }}
 {{ end }}

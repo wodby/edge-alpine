@@ -2,7 +2,31 @@
 
 . "/etc/wodby/config"
 . "/etc/wodby/functions"
-. "/etc/wodby/lego"
+
+action=""
+challenge=""
+debug=""
+dns_callback_token=""
+dns_callback_url=""
+domain=""
+domains=""
+email=""
+
+if [ -r "/etc/wodby/lego" ]; then
+  while IFS='=' read -r key value || [ -n "${key}" ]; do
+    case "${key}" in
+      action) action="${value}" ;;
+      challenge) challenge="${value}" ;;
+      debug) debug="${value}" ;;
+      dns_callback_token) dns_callback_token="${value}" ;;
+      dns_callback_url) dns_callback_url="${value}" ;;
+      domain) domain="${value}" ;;
+      domains) domains="${value}" ;;
+      email) email="${value}" ;;
+      state_uuid) state_uuid="${value}" ;;
+    esac
+  done < "/etc/wodby/lego"
+fi
 
 action_key="wodby/states/execute/edge/lego"
 remove_key "${action_key}"
