@@ -61,11 +61,26 @@ done
 docker exec "${render_etcd}" /test/etcdctl --endpoint http://127.0.0.1:2379 set \
     /wodby/services/edge/http/service.dev.example.test \
     '{"proxy_proto":"http","proxy_addr":"127.0.0.1","proxy_port":8080,"ssl":true,"ssl_required":false,"cert_domain":"dev.example.test","maintenance":false,"no_robots":true,"hsts":false}' >/dev/null
+# Routes whose upstream address or port falls outside the allowlist must be
+# skipped on their own, without blocking the rest of the configuration.
+docker exec "${render_etcd}" /test/etcdctl --endpoint http://127.0.0.1:2379 set \
+    /wodby/services/edge/http/variable.example.test \
+    '{"proxy_proto":"http","proxy_addr":"$http_x_target","proxy_port":80}' >/dev/null
+docker exec "${render_etcd}" /test/etcdctl --endpoint http://127.0.0.1:2379 set \
+    /wodby/services/edge/http/uppercase.example.test \
+    '{"proxy_proto":"http","proxy_addr":"Upstream.example.test","proxy_port":80}' >/dev/null
+docker exec "${render_etcd}" /test/etcdctl --endpoint http://127.0.0.1:2379 set \
+    /wodby/services/edge/http/port.example.test \
+    '{"proxy_proto":"http","proxy_addr":"127.0.0.1","proxy_port":65536}' >/dev/null
 docker run --rm --network "container:${render_etcd}" --entrypoint /bin/sh \
     -v "${test_root}/confd:/opt/wodby/tools/bin/confd:ro" \
     -v "${repo_root}/tests/confd-render:/tmp/confd:ro" \
     "${image}" \
-    -c '/opt/wodby/tools/bin/confd -onetime -node http://127.0.0.1:2379 -confdir /tmp/confd && grep -F "/mnt/containers/edge/certificates/dev.example.test.crt;" /tmp/nginx.conf && grep -F "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;" /tmp/nginx.conf'
+    -c '/opt/wodby/tools/bin/confd -onetime -node http://127.0.0.1:2379 -confdir /tmp/confd && grep -F "/mnt/containers/edge/certificates/dev.example.test.crt;" /tmp/nginx.conf && grep -F "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;" /tmp/nginx.conf && grep -F "proxy_pass http://127.0.0.1:8080;" /tmp/nginx.conf && ! grep -E "server_name (variable|uppercase|port)\.example\.test;" /tmp/nginx.conf'
+for route in variable.example.test uppercase.example.test port.example.test; do
+    docker exec "${render_etcd}" /test/etcdctl --endpoint http://127.0.0.1:2379 rm \
+        "/wodby/services/edge/http/${route}" >/dev/null
+done
 # Read and write a value containing URL-significant characters through the v2 API.
 docker run --rm --network "container:${render_etcd}" --entrypoint /bin/sh "${image}" \
     -ec '. /etc/wodby/functions; etcd=http://127.0.0.1:2379/v2/keys; etcd_put compatibility "a&b=+%"'

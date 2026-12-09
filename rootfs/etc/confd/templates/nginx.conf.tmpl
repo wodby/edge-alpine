@@ -61,7 +61,7 @@ http {
         https https;
     }
 
-{{if ls "/http"}}{{range gets "/http/*"}}{{$domain := base .Key}}{{$data := json .Value}}
+{{if ls "/http"}}{{range gets "/http/*"}}{{$domain := base .Key}}{{$data := json .Value}}{{$addr := printf "%v" $data.proxy_addr}}{{$port := printf "%v" $data.proxy_port}}{{$addrRest := replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace (replace $addr "a" "" -1) "b" "" -1) "c" "" -1) "d" "" -1) "e" "" -1) "f" "" -1) "g" "" -1) "h" "" -1) "i" "" -1) "j" "" -1) "k" "" -1) "l" "" -1) "m" "" -1) "n" "" -1) "o" "" -1) "p" "" -1) "q" "" -1) "r" "" -1) "s" "" -1) "t" "" -1) "u" "" -1) "v" "" -1) "w" "" -1) "x" "" -1) "y" "" -1) "z" "" -1) "0" "" -1) "1" "" -1) "2" "" -1) "3" "" -1) "4" "" -1) "5" "" -1) "6" "" -1) "7" "" -1) "8" "" -1) "9" "" -1) "." "" -1) "-" "" -1}}{{$portRest := replace (replace (replace (replace (replace (replace (replace (replace (replace (replace $port "0" "" -1) "1" "" -1) "2" "" -1) "3" "" -1) "4" "" -1) "5" "" -1) "6" "" -1) "7" "" -1) "8" "" -1) "9" "" -1}}{{if and (ne $addr "") (eq $addrRest "") (ne $port "") (eq $portRest "") (ne (printf "%.1s" $port) "0") (le (len $port) 5) (or (lt (len $port) 5) (le $port "65535"))}}
     server {
         listen 80;
         {{if $data.ssl}}listen 443 ssl;
@@ -128,7 +128,7 @@ http {
                 auth_basic_user_file /mnt/containers/edge/auth/{{$data.auth}}.htpasswd;
             {{end}}
 
-            proxy_pass {{$data.proxy_proto}}://{{$data.proxy_addr}}:{{$data.proxy_port}};
+            proxy_pass {{if eq $data.proxy_proto "https"}}https{{else}}http{{end}}://{{$addr}}:{{$port}};
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
@@ -139,7 +139,7 @@ http {
             proxy_redirect off;
         }
     }
-{{ end }}{{ end }}
+{{ end }}{{ end }}{{ end }}
 
     server {
         listen 80 default_server;
