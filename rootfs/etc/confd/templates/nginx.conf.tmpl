@@ -61,7 +61,7 @@ http {
         https https;
     }
 
-{{if ls "/http"}}{{range gets "/http/*"}}{{$domain := base .Key}}{{$data := json .Value}}
+{{if ls "/http"}}{{range gets "/http/*"}}{{$domain := base .Key}}{{$data := json .Value}}{{$addr := printf "%v" $data.proxy_addr}}{{$port := printf "%v" $data.proxy_port}}{{if and (ne $addr "") (ne $addr "<nil>") (ne $port "") (ne $port "<nil>") (not (or (contains $addr " ") (contains $addr "\t") (contains $addr "\n") (contains $addr "\r") (contains $addr ";") (contains $addr "#") (contains $addr "/") (contains $addr ":") (contains $addr "{") (contains $addr "}") (contains $addr "\"") (contains $addr "'"))) (not (or (contains $port " ") (contains $port "\t") (contains $port "\n") (contains $port "\r") (contains $port ";") (contains $port "#") (contains $port "/") (contains $port ":") (contains $port "{") (contains $port "}") (contains $port "\"") (contains $port "'")))}}
     server {
         listen 80;
         {{if $data.ssl}}listen 443 ssl;
@@ -128,7 +128,7 @@ http {
                 auth_basic_user_file /mnt/containers/edge/auth/{{$data.auth}}.htpasswd;
             {{end}}
 
-            proxy_pass {{$data.proxy_proto}}://{{$data.proxy_addr}}:{{$data.proxy_port}};
+            proxy_pass {{if eq $data.proxy_proto "https"}}https{{else}}http{{end}}://{{$addr}}:{{$port}};
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
@@ -139,7 +139,7 @@ http {
             proxy_redirect off;
         }
     }
-{{ end }}{{ end }}
+{{ end }}{{ end }}{{ end }}
 
     server {
         listen 80 default_server;
