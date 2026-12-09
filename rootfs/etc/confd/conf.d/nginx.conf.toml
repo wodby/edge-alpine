@@ -8,5 +8,5 @@ mode = "0644"
 keys = [
   "/http",
 ]
-check_cmd = "/usr/sbin/nginx -t -c {{.src}}"
+check_cmd = "/opt/bin/check-nginx-conf {{.src}}"
 reload_cmd = "/usr/sbin/nginx -s reload"

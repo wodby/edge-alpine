@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+conf="${1:?nginx config path is required}"
+
+# Verify every proxy_pass directive matches a safe http(s)://[a-z0-9.-]+:[0-9]+; target.
+if grep -E '^[[:space:]]*proxy_pass[[:space:]]' "${conf}" \
+  | grep -Ev '^[[:space:]]*proxy_pass[[:space:]]+https?://[a-z0-9.-]+:[0-9]+;[[:space:]]*$' >/dev/null; then
+  echo "Refusing nginx config with invalid proxy_pass target" >&2
+  exit 1
+fi
+
+exec /usr/sbin/nginx -t -c "${conf}"
