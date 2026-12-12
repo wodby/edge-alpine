@@ -1,10 +1,10 @@
 ARG GO_IMAGE=golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a
-ARG NGINX_IMAGE=wodby/nginx:1.31-r31@sha256:748b6a380f3cad5f3bb4c24c5d6ae5d8590b42c53699f931243659424ca6e408
+ARG NGINX_IMAGE=wodby/nginx:1.31-r32@sha256:eede753ef63b4a2f6d4f4cf6a5c2ea4cd035fb7eacedd768067b8bc0ffde5970
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS lego-build
 
-ARG LEGO_VERSION=v5.10.0
-ARG LEGO_COMMIT=7a00e061d1210bc79df07beb9523801e6831c596
+ARG LEGO_VERSION=v5.10.2
+ARG LEGO_COMMIT=377f9d99dc5be639d969b373c5c5f0b9dbc61a6e
 # Space-separated module@version overrides, raised above lego's own requirements
 # only while the release scan reports a fixable vulnerability in that module.
 ARG LEGO_GO_MODULES=""
