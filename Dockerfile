@@ -33,8 +33,8 @@ RUN set -eux; \
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS confd-build
 
 # Wodby's confd fork: the etcd v3 backend with maintained dependencies.
-ARG CONFD_VERSION=v0.17.0
-ARG CONFD_COMMIT=af032dce7c5954bd41c0f8bf221ce67c190f117f
+ARG CONFD_VERSION=v0.17.1
+ARG CONFD_COMMIT=5fa6d416efaa3fa05f06933b207a2b2631463f7c
 ARG TARGETOS
 ARG TARGETARCH
 
