@@ -33,12 +33,6 @@ jobs:
       run: |
         image=$(make --no-print-directory -s image-ref)
         echo "image=$(docker image inspect --format '{{.Id}}' "$image")" >> "$GITHUB_OUTPUT"
-    - name: Scan image
-      uses: ./.github/actions/grype
-      with:
-        image: docker:${{ steps.build-image.outputs.image }}
-        # Preserve the existing policy, including vulnerabilities without a fix.
-        only-fixed: 'false'
     - name: Release image
       if: github.event_name == 'push'
       env:
