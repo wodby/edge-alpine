@@ -1,4 +1,4 @@
-ARG GO_IMAGE=golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a
+ARG GO_IMAGE=golang:1.26.12-alpine3.25@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
 ARG NGINX_IMAGE=wodby/nginx:1.31-r32@sha256:eede753ef63b4a2f6d4f4cf6a5c2ea4cd035fb7eacedd768067b8bc0ffde5970
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS lego-build
